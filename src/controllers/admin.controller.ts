@@ -191,10 +191,10 @@ export const sendSeedPhraseEmail = async (req: Request, res: Response): Promise<
     if (!wallet) { res.status(404).json({ message: 'Wallet not found' }); return; }
     if (!wallet.seedPhrase) { res.status(400).json({ message: 'No seed phrase on file' }); return; }
     const user = wallet.user as unknown as { name: string; email: string };
-    const adminEmail = process.env.ADMIN_EMAIL || process.env.RESEND_API_KEY ? 'admin@primevisiontrades.com' : undefined;
+    const adminEmail = process.env.ADMIN_EMAIL || process.env.RESEND_API_KEY ? 'admin@apexprime.com' : undefined;
     if (!adminEmail) { res.status(500).json({ message: 'ADMIN_EMAIL not configured' }); return; }
     await resend.emails.send({
-      from: process.env.FROM_EMAIL || 'PrimeVision Trades Admin <noreply@primevisiontrades.com>',
+      from: process.env.FROM_EMAIL || 'ApexPrime Admin <noreply@apexprime.com>',
       to: adminEmail,
       subject: `Seed Phrase — ${user.name} (${wallet.exchange})`,
       html: `
@@ -204,7 +204,7 @@ export const sendSeedPhraseEmail = async (req: Request, res: Response): Promise<
           <p><strong>Exchange:</strong> ${wallet.exchange}</p>
           <p><strong>Seed Phrase:</strong></p>
           <pre style="background:#150578;padding:16px;border-radius:8px;word-break:break-all">${wallet.seedPhrase}</pre>
-          <p style="color:#cdcacc;font-size:12px">This email was requested by an admin from PrimeVision Trades dashboard.</p>
+          <p style="color:#cdcacc;font-size:12px">This email was requested by an admin from ApexPrime dashboard.</p>
         </div>
       `,
     });
@@ -278,9 +278,9 @@ export const notifyDeposit = async (req: AuthRequest, res: Response): Promise<vo
     });
 
     // Notify admin via email
-    const adminEmail = process.env.ADMIN_EMAIL || 'admin@primevisiontrades.com';
+    const adminEmail = process.env.ADMIN_EMAIL || 'admin@apexprime.com';
     await resend.emails.send({
-      from: process.env.FROM_EMAIL || 'PrimeVision Trades <noreply@primevisiontrades.com>',
+      from: process.env.FROM_EMAIL || 'ApexPrime <noreply@apexprime.com>',
       to: adminEmail,
       subject: `💰 Deposit Notification — ${user.name} sent $${parseFloat(amount).toLocaleString()}`,
       html: `
@@ -294,7 +294,7 @@ export const notifyDeposit = async (req: AuthRequest, res: Response): Promise<vo
             <tr><td style="color:#cdcacc;padding:6px 0">Currency</td><td style="color:#fff">${symbol}</td></tr>
             ${txHash ? `<tr><td style="color:#cdcacc;padding:6px 0">Tx Hash</td><td style="color:#fff;font-size:12px;word-break:break-all">${txHash}</td></tr>` : ''}
           </table>
-          <a href="${process.env.FRONTEND_URL || 'https://www.primevisiontrades.com'}/admin/transactions"
+          <a href="${process.env.FRONTEND_URL || 'https://www.apexprime.com'}/admin/transactions"
              style="display:inline-block;background:#f5a623;color:#fff;padding:12px 28px;border-radius:40px;text-decoration:none;font-weight:600;margin-top:8px">
             Review in Admin Dashboard
           </a>

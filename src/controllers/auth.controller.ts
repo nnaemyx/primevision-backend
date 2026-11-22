@@ -42,8 +42,28 @@ export const verifyOTP = async (req: Request, res: Response): Promise<void> => {
     user.otpExpiry = undefined;
     await user.save();
     await sendWelcomeEmail(user.name, user.email);
+
+    // Create an initial proactive welcome message from support in the chatbox
+    try {
+      const ChatMessage = (await import('../models/ChatMessage')).default;
+      await ChatMessage.create({
+        user: user._id,
+        name: 'ApexPrime Support',
+        email: 'support@apexprime.com',
+        message: `Welcome to ApexPrime, ${user.name}! 👋 Our dedicated support team is available 24/7. Whether you want guidance on making a deposit, choosing a top copy trader, or placing your first order, let us know right here!`,
+        sender: 'admin',
+        isRead: false,
+      });
+    } catch {
+      // Non-blocking
+    }
+
     const token = generateToken(user._id.toString());
-    res.json({ token, user: { _id: user._id, name: user.name, email: user.email, role: user.role, balance: user.balance } });
+    res.json({
+      token,
+      user: { _id: user._id, name: user.name, email: user.email, role: user.role, balance: user.balance },
+      justRegistered: true,
+    });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: (err as Error).message });
   }

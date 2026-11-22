@@ -1,13 +1,17 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middleware/auth.middleware';
 import Trade from '../models/Trade';
+import CopyTrade from '../models/CopyTrade';
 import Transaction from '../models/Transaction';
 
 export const getBalance = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const user = req.user!;
     const trades = await Trade.find({ user: user._id, status: 'open' });
-    const totalPnl = trades.reduce((acc, t) => acc + (t.pnl || 0), 0);
+    const copyTrades = await CopyTrade.find({ user: user._id, status: { $in: ['open', 'filled'] } });
+    const tradePnl = trades.reduce((acc, t) => acc + (t.pnl || 0), 0);
+    const copyTradePnl = copyTrades.reduce((acc, t) => acc + (t.pnl || 0), 0);
+    const totalPnl = tradePnl + copyTradePnl;
     const deposits = await Transaction.find({ user: user._id, type: 'deposit', status: 'completed' });
     const totalDeposited = deposits.reduce((acc, t) => acc + t.amount, 0);
     const pnlPercent = totalDeposited > 0 ? (totalPnl / totalDeposited) * 100 : 0;

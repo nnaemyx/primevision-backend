@@ -7,6 +7,7 @@ export interface IChatMessage extends Document {
   message: string;
   reply?: string;
   repliedAt?: Date;
+  sender?: 'user' | 'admin';
   isRead: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -20,6 +21,7 @@ const ChatMessageSchema = new Schema<IChatMessage>(
     message: { type: String, required: true },
     reply: { type: String },
     repliedAt: { type: Date },
+    sender: { type: String, enum: ['user', 'admin'], default: 'user' },
     isRead: { type: Boolean, default: false },
   },
   { timestamps: true }

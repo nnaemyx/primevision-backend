@@ -5,7 +5,7 @@ import resend from '../config/resend';
  *
  * ── Production ──────────────────────────────────────────────────────────
  * Set FROM_EMAIL in your .env / Render env vars to your verified Resend
- * domain address, e.g. "PrimeVision Trades <noreply@primevisiontrades.com>"
+ * domain address, e.g. "ApexPrime <noreply@apexprime.com>"
  *
  * Your domain MUST be verified in the Resend dashboard first:
  * https://resend.com/domains
@@ -18,8 +18,8 @@ import resend from '../config/resend';
 const FROM_EMAIL =
   process.env.FROM_EMAIL ||
   (process.env.NODE_ENV === 'production'
-    ? 'PrimeVision Trades <noreply@primevisiontrades.com>'
-    : 'PrimeVision Trades <onboarding@resend.dev>');
+    ? 'ApexPrime <noreply@apexprime.com>'
+    : 'ApexPrime <onboarding@resend.dev>');
 
 /** Admin email to BCC on important platform events */
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
@@ -34,11 +34,11 @@ export const sendWelcomeEmail = async (name: string, email: string): Promise<voi
     from: FROM_EMAIL,
     to: email,
     ...(ADMIN_EMAIL ? { bcc: ADMIN_EMAIL } : {}),
-    subject: 'Welcome to PrimeVision Trades!',
+    subject: 'Welcome to ApexPrime!',
     html: `
       <div style="font-family:Arial,sans-serif;background:#0e0e52;color:#fff;padding:40px;border-radius:20px;max-width:600px;margin:auto">
         <h1 style="color:#e9d758;font-size:32px;margin-bottom:8px">Welcome, ${name}!</h1>
-        <p style="color:#cdcacc;font-size:16px">Thank you for joining PrimeVision Trades. Your account has been created and you're ready to start trading.</p>
+        <p style="color:#cdcacc;font-size:16px">Thank you for joining ApexPrime. Your account has been created and you're ready to start trading.</p>
         <div style="margin:32px 0">
           <a href="${process.env.FRONTEND_URL}/auth/login"
              style="background:#f5a623;color:#fff;padding:14px 32px;border-radius:40px;text-decoration:none;font-weight:600;font-size:16px">
@@ -47,7 +47,7 @@ export const sendWelcomeEmail = async (name: string, email: string): Promise<voi
         </div>
         <p style="color:#cdcacc;font-size:13px">Trade Futures, Stocks &amp; Crypto all in one powerful platform.</p>
         <hr style="border-color:#150578;margin:24px 0"/>
-        <p style="color:#cdcacc;font-size:12px">PrimeVision Trades &copy; 2022-2026, All rights reserved</p>
+        <p style="color:#cdcacc;font-size:12px">ApexPrime &copy; 2022-2026, All rights reserved</p>
       </div>
     `,
   });
@@ -58,7 +58,7 @@ export const sendOTPEmail = async (name: string, email: string, otp: string): Pr
   const { error } = await resend.emails.send({
     from: FROM_EMAIL,
     to: email,
-    subject: 'Your PrimeVision Trades Verification Code',
+    subject: 'Your ApexPrime Verification Code',
     html: `
       <div style="font-family:Arial,sans-serif;background:#0e0e52;color:#fff;padding:40px;border-radius:20px;max-width:600px;margin:auto">
         <h2 style="color:#e9d758">Email Verification</h2>
@@ -68,7 +68,7 @@ export const sendOTPEmail = async (name: string, email: string, otp: string): Pr
         </div>
         <p style="color:#cdcacc;font-size:13px">If you didn't request this, please ignore this email.</p>
         <hr style="border-color:#150578;margin:24px 0"/>
-        <p style="color:#cdcacc;font-size:12px">PrimeVision Trades &copy; 2022-2026, All rights reserved</p>
+        <p style="color:#cdcacc;font-size:12px">ApexPrime &copy; 2022-2026, All rights reserved</p>
       </div>
     `,
   });
@@ -87,7 +87,7 @@ export const sendPasswordResetEmail = async (
   const { error } = await resend.emails.send({
     from: FROM_EMAIL,
     to: email,
-    subject: 'Reset Your PrimeVision Trades Password',
+    subject: 'Reset Your ApexPrime Password',
     html: `
       <div style="font-family:Arial,sans-serif;background:#0e0e52;color:#fff;padding:40px;border-radius:20px;max-width:600px;margin:auto">
         <h2 style="color:#e9d758">Password Reset</h2>
@@ -100,7 +100,7 @@ export const sendPasswordResetEmail = async (
         </div>
         <p style="color:#cdcacc;font-size:13px">If you didn't request this, you can safely ignore this email.</p>
         <hr style="border-color:#150578;margin:24px 0"/>
-        <p style="color:#cdcacc;font-size:12px">PrimeVision Trades &copy; 2022-2026, All rights reserved</p>
+        <p style="color:#cdcacc;font-size:12px">ApexPrime &copy; 2022-2026, All rights reserved</p>
       </div>
     `,
   });
@@ -120,7 +120,7 @@ export const sendDepositConfirmationEmail = async (
     from: FROM_EMAIL,
     to: email,
     ...(ADMIN_EMAIL ? { bcc: ADMIN_EMAIL } : {}),
-    subject: 'Deposit Received – PrimeVision Trades',
+    subject: 'Deposit Received – ApexPrime',
     html: `
       <div style="font-family:Arial,sans-serif;background:#0e0e52;color:#fff;padding:40px;border-radius:20px;max-width:600px;margin:auto">
         <h2 style="color:#e9d758">Deposit Received</h2>
@@ -131,7 +131,7 @@ export const sendDepositConfirmationEmail = async (
         </div>
         <p style="color:#cdcacc;font-size:13px">Your balance will be updated once the transaction is confirmed.</p>
         <hr style="border-color:#150578;margin:24px 0"/>
-        <p style="color:#cdcacc;font-size:12px">PrimeVision Trades &copy; 2022-2026, All rights reserved</p>
+        <p style="color:#cdcacc;font-size:12px">ApexPrime &copy; 2022-2026, All rights reserved</p>
       </div>
     `,
   });
@@ -149,14 +149,14 @@ export const sendWithdrawalEmail = async (
     from: FROM_EMAIL,
     to: email,
     ...(ADMIN_EMAIL ? { bcc: ADMIN_EMAIL } : {}),
-    subject: `Withdrawal ${isApproved ? 'Approved' : 'Rejected'} – PrimeVision Trades`,
+    subject: `Withdrawal ${isApproved ? 'Approved' : 'Rejected'} – ApexPrime`,
     html: `
       <div style="font-family:Arial,sans-serif;background:#0e0e52;color:#fff;padding:40px;border-radius:20px;max-width:600px;margin:auto">
         <h2 style="color:${isApproved ? '#e9d758' : '#f77f00'}">Withdrawal ${isApproved ? 'Approved' : 'Rejected'}</h2>
         <p style="color:#cdcacc">Hi ${name}, your withdrawal request for <strong>$${amount.toLocaleString()}</strong> has been ${status}.</p>
         ${!isApproved ? '<p style="color:#cdcacc">Please contact support for more information.</p>' : ''}
         <hr style="border-color:#150578;margin:24px 0"/>
-        <p style="color:#cdcacc;font-size:12px">PrimeVision Trades &copy; 2022-2026, All rights reserved</p>
+        <p style="color:#cdcacc;font-size:12px">ApexPrime &copy; 2022-2026, All rights reserved</p>
       </div>
     `,
   });

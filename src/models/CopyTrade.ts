@@ -10,6 +10,7 @@ export interface ICopyTrade extends Document {
   amount: number;
   entryPrice: number;
   currentPrice?: number;
+  closePrice?: number;
   pnl?: number;
   status: 'open' | 'filled' | 'cancelled';
   createdAt: Date;
@@ -27,6 +28,7 @@ const CopyTradeSchema = new Schema<ICopyTrade>(
     amount: { type: Number, required: true },
     entryPrice: { type: Number, default: 0 },
     currentPrice: { type: Number },
+    closePrice: { type: Number },
     pnl: { type: Number, default: 0 },
     status: { type: String, enum: ['open', 'filled', 'cancelled'], default: 'open' },
   },

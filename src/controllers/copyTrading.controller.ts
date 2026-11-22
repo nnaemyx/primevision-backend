@@ -27,7 +27,7 @@ export const getTrader = async (req: Request, res: Response): Promise<void> => {
 
 export const copyTrader = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { symbol, side, market, amount, entryPrice } = req.body;
+    const { symbol, side, market, amount, entryPrice, currentPrice, pnl } = req.body;
 
     const trader = await CopyTrader.findByIdAndUpdate(
       req.params.id,
@@ -39,20 +39,47 @@ export const copyTrader = async (req: AuthRequest, res: Response): Promise<void>
       return;
     }
 
-    // Create a CopyTrade record for the user
+    // Default to trader's primary trade if not provided
+    const topTrade = trader.topTrades?.[0];
+    const tradeSymbol = symbol || topTrade?.symbol || 'BTC/USD';
+    const tradeSide = side || 'long';
+    const tradeMarket = market || 'crypto';
+    const parsedAmount = Number(amount) || 500;
+
+    // Realistic default entry prices if not given
+    let resolvedEntry = Number(entryPrice) || 0;
+    if (!resolvedEntry) {
+      if (tradeSymbol.includes('BTC')) resolvedEntry = 67450;
+      else if (tradeSymbol.includes('ETH')) resolvedEntry = 3480;
+      else if (tradeSymbol.includes('SOL')) resolvedEntry = 182;
+      else if (tradeSymbol.includes('NVDA')) resolvedEntry = 138;
+      else if (tradeSymbol.includes('TSLA')) resolvedEntry = 245;
+      else resolvedEntry = 100;
+    }
+
+    const resolvedCurrent = Number(currentPrice) || resolvedEntry;
+    const initialPnl = pnl !== undefined ? Number(pnl) : 0;
+
+    // Create an exact CopyTrade record for the user
     const copyTrade = await CopyTrade.create({
       user: req.user?._id,
       trader: trader._id,
       traderName: trader.name,
-      symbol: symbol || 'BTC/USD',
-      side: side || 'long',
-      market: market || 'crypto',
-      amount: amount || 0,
-      entryPrice: entryPrice || 0,
+      symbol: tradeSymbol,
+      side: tradeSide,
+      market: tradeMarket,
+      amount: parsedAmount,
+      entryPrice: resolvedEntry,
+      currentPrice: resolvedCurrent,
+      pnl: initialPnl,
       status: 'open',
     });
 
-    res.json({ message: `Now copying ${trader.name}`, trader, copyTrade });
+    res.json({
+      message: `Successfully copied ${trader.name}! Position opened for ${tradeSymbol}.`,
+      trader,
+      copyTrade,
+    });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: (err as Error).message });
   }
