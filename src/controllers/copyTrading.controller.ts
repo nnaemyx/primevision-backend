@@ -27,7 +27,7 @@ export const getTrader = async (req: Request, res: Response): Promise<void> => {
 
 export const copyTrader = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { symbol, side, market, amount, entryPrice, currentPrice, pnl } = req.body;
+    const { symbol, side, market, amount, entryPrice, currentPrice, pnl, status } = req.body;
 
     const trader = await CopyTrader.findByIdAndUpdate(
       req.params.id,
@@ -59,8 +59,9 @@ export const copyTrader = async (req: AuthRequest, res: Response): Promise<void>
 
     const resolvedCurrent = Number(currentPrice) || resolvedEntry;
     const initialPnl = pnl !== undefined ? Number(pnl) : 0;
+    const initialStatus = status || 'pending';
 
-    // Create an exact CopyTrade record for the user
+    // Create an exact CopyTrade record for the user (defaulting to pending until 'Go Ahead' is clicked)
     const copyTrade = await CopyTrade.create({
       user: req.user?._id,
       trader: trader._id,
@@ -72,14 +73,70 @@ export const copyTrader = async (req: AuthRequest, res: Response): Promise<void>
       entryPrice: resolvedEntry,
       currentPrice: resolvedCurrent,
       pnl: initialPnl,
-      status: 'open',
+      status: initialStatus,
     });
 
     res.json({
-      message: `Successfully copied ${trader.name}! Position opened for ${tradeSymbol}.`,
+      message: `Trade copied from ${trader.name}! Review details and click Go Ahead to start trading.`,
       trader,
       copyTrade,
     });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: (err as Error).message });
+  }
+};
+
+export const confirmGoAhead = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const trade = await CopyTrade.findOne({
+      _id: req.params.id,
+      user: req.user?._id,
+    });
+
+    if (!trade) {
+      res.status(404).json({ message: 'Copied trade not found' });
+      return;
+    }
+
+    if (trade.status === 'open') {
+      res.json({ message: 'Trade is already live and trading.', copyTrade: trade });
+      return;
+    }
+
+    if (trade.status === 'cancelled') {
+      res.status(400).json({ message: 'This trade was cancelled and cannot be started.' });
+      return;
+    }
+
+    trade.status = 'open';
+    trade.startedAt = new Date();
+    await trade.save();
+
+    res.json({
+      message: `Trade for ${trade.symbol} is now active! Live market execution has begun.`,
+      copyTrade: trade,
+    });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: (err as Error).message });
+  }
+};
+
+export const cancelCopiedTrade = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const trade = await CopyTrade.findOne({
+      _id: req.params.id,
+      user: req.user?._id,
+    });
+
+    if (!trade) {
+      res.status(404).json({ message: 'Copied trade not found' });
+      return;
+    }
+
+    trade.status = 'cancelled';
+    await trade.save();
+
+    res.json({ message: 'Copied trade cancelled successfully', copyTrade: trade });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: (err as Error).message });
   }
