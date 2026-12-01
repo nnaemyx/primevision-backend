@@ -19,10 +19,12 @@ const app = express();
 
 app.use(helmet());
 const allowedOrigins = [
-  process.env.FRONTEND_URL || 'https://www.apexprime.com',
+  process.env.FRONTEND_URL?.replace(/\/+$/, ''),
+  'https://www.apexprime.app',
+  'https://apexprime.app',
   'http://localhost:3000',
   'http://localhost:3001',
-];
+].filter((origin): origin is string => Boolean(origin));
 
 app.use(cors({
   origin: (origin, callback) => {
